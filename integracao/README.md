@@ -12,3 +12,14 @@ Ela conecta os TADs de lista, fila e histórico aos comandos de inscrição, can
 4. Conferir a ordem dos eventos em `testes/t05.out` e executar `make test-all` no Linux.
 
 Até essa integração, não é correto dizer que inscrição, cancelamento e histórico estão concluídos. O código desta pasta já passa na verificação de sintaxe, mas precisa ser testado com os TADs reais.
+
+### Testes dos TADs
+
+O arquivo `testes/test_tads.c` reúne casos de remoção no início, meio e fim, manutenção dos ponteiros, FIFO e sequência do histórico. Ele só poderá ser executado depois da implementação das funções pendentes; por enquanto, o CI verifica sua sintaxe.
+
+No Windows, depois de implementar os TADs:
+
+```powershell
+& "C:\msys64\ucrt64\bin\gcc.exe" -std=c11 -Wall -Wextra -Wpedantic testes\test_tads.c src\lista.c src\fila.c src\historico.c -o bin\test_tads.exe
+.\bin\test_tads.exe
+```
