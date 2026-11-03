@@ -66,13 +66,13 @@ foreach ($teste in $testes) {
     $linhasGeradas = [System.IO.File]::ReadAllLines($gerado)
 
     if ($linhasEsperadas.Length -ne $linhasGeradas.Length) {
-        throw "$teste: quantidade de linhas diferente. Veja $gerado"
+        throw "${teste}: quantidade de linhas diferente. Veja $gerado"
     }
 
     for ($i = 0; $i -lt $linhasEsperadas.Length; $i++) {
         if ($linhasEsperadas[$i].TrimEnd() -cne $linhasGeradas[$i].TrimEnd()) {
             $linha = $i + 1
-            throw "$teste: diferenca na linha $linha. Veja $gerado"
+            throw "${teste}: diferenca na linha $linha. Veja $gerado"
         }
     }
 
