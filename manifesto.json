@@ -1,0 +1,19 @@
+{
+  "versao": "UECE-ED-2026.2-EVENTOS-V2",
+  "equipe": "EQXX",
+  "integrantes": [
+    {
+      "nome": "PREENCHER_NOME_INTEGRANTE_1",
+      "matricula": "PREENCHER_MATRICULA_1",
+      "participacao_percentual": 50
+    },
+    {
+      "nome": "PREENCHER_NOME_INTEGRANTE_2",
+      "matricula": "PREENCHER_MATRICULA_2",
+      "participacao_percentual": 50
+    }
+  ],
+  "linguagem": "C11",
+  "compilar": "make",
+  "executar": "./bin/eventos"
+}
