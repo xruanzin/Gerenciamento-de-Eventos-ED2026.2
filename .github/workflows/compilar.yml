@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Conferir a integracao preparada
-        run: gcc -std=c11 -Wall -Wextra -Wpedantic -fsyntax-only integracao/main_integrado.c
+        run: gcc -std=c11 -Wall -Wextra -Wpedantic -fsyntax-only integracao/main_integrado.c testes/test_tads.c
       - name: Compilar e testar com GCC
         run: |
           make clean
