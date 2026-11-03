@@ -1,22 +1,39 @@
-# Gerenciamento de Eventos Acadêmicos — ED2026.2
+# Gerenciamento de Eventos — ED2026.2
 
-Trabalho prático de Estrutura de Dados (UECE), desenvolvido em C11. O objetivo é criar um sistema de inscrições em eventos com árvore binária de busca, lista de inscritos, fila de espera FIFO e histórico encadeado.
+Trabalho de Estrutura de Dados da UECE, feito em C11.
 
-**Status:** desenvolvimento em andamento. A implementação inicial cobre Atividade, ABB, leitura de comandos e testes da ABB. Lista, fila, histórico e regras integradas serão concluídos na etapa seguinte.
+O sistema organiza atividades acadêmicas, inscrições e filas de espera usando ABB e estruturas encadeadas.
 
-## Compilação
+## Rodar no Windows
+
+Com o GCC do MSYS2 UCRT64 instalado, abra o PowerShell na pasta do projeto:
+
+```powershell
+.\tools\windows.ps1
+```
+
+O script compila `bin\eventos.exe` e confere o teste `t01`. Para rodar o programa:
+
+```powershell
+Get-Content testes\t01.in | .\bin\eventos.exe
+```
+
+Depois de integrar os módulos que faltam, rode `.\tools\windows.ps1 -Todos`.
+
+## Rodar no Linux
 
 ```bash
-make clean
-make
-./bin/eventos < testes/t01.in
+make clean && make
 make test-abb
 ```
 
-Os testes `t02` a `t05` estão preparados para a integração e ainda não fazem parte do teste básico. Antes da entrega, executar `make test-all`.
+Ao final, `make test-all` deve passar nos cinco testes, pois a correção do professor usa Linux e GCC.
 
-## Equipe e entrega
+## Andamento
 
-Repositório de trabalho compartilhado por duas pessoas. O número da equipe, os integrantes e os percentuais reais de contribuição devem ser preenchidos em `manifesto.json` e no relatório. Para a entrega, empacotar o projeto numa pasta `ED2026_2_EQXX`, substituindo `XX` pelo número oficial da equipe, e incluir `relatorio.pdf`.
+- Feito: atividade, ABB, leitura de comandos e teste `t01`.
+- Falta: lista, fila, histórico e integração das operações de inscrição, cancelamento e promoção.
 
-Consulte `docs/divisao-de-tarefas.md` e `docs/relatorio-roteiro.md` antes de modificar os módulos.
+A divisão está em [docs/divisao-de-tarefas.md](docs/divisao-de-tarefas.md).
+
+Antes de entregar: preencher `manifesto.json`, concluir `relatorio.pdf` e organizar a pasta como `ED2026_2_EQXX` (com o número da equipe).

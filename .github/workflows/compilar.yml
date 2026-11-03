@@ -1,18 +1,31 @@
-name: Compilacao e teste ABB
+name: Compilacao e testes
 
 on:
   push:
   pull_request:
 
 jobs:
-  verificar:
+  linux:
     runs-on: ubuntu-latest
     steps:
-      - name: Obter o codigo
-        uses: actions/checkout@v4
-      - name: Compilar em C11 com GCC
+      - uses: actions/checkout@v4
+      - name: Compilar e testar com GCC
         run: |
           make clean
           make
-      - name: Executar teste ABB
-        run: make test-abb
+          make test-abb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Compilar e testar no PowerShell
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: ./tools/windows.ps1
