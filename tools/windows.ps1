@@ -45,9 +45,9 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Falha na compilacao.'
 }
 
-$testes = @('t01')
+$testes = @('t01', 't06', 't07', 't08')
 if ($Todos) {
-    $testes = @('t01', 't02', 't03', 't04', 't05')
+    $testes = @('t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08')
 }
 
 foreach ($teste in $testes) {
@@ -55,10 +55,11 @@ foreach ($teste in $testes) {
     $esperado = Join-Path $raiz "testes\$teste.out"
     $gerado = Join-Path $bin "$teste.resultado.out"
 
-    Get-Content -LiteralPath $entrada | & $executavel |
-        Set-Content -LiteralPath $gerado -Encoding Ascii
+    # Arquivos .in devem entrar sem alterar quebras de linha.
+    $processo = Start-Process -FilePath $executavel -NoNewWindow -Wait -PassThru `
+        -RedirectStandardInput $entrada -RedirectStandardOutput $gerado
 
-    if ($LASTEXITCODE -ne 0) {
+    if ($processo.ExitCode -ne 0) {
         throw "$teste falhou ao executar."
     }
 
@@ -77,6 +78,21 @@ foreach ($teste in $testes) {
     }
 
     Write-Host "$teste passou."
+}
+
+$fontesTad = @('abb.c', 'atividade.c', 'lista.c', 'fila.c') |
+    ForEach-Object { Join-Path $raiz "src\\$_" }
+$fonteTeste = Join-Path $raiz 'testes\test_abb_stress.c'
+$execTeste = Join-Path $bin 'test_abb_stress.exe'
+
+& $gcc '-std=c11' '-Wall' '-Wextra' '-Wpedantic' '-O2' @fontesTad $fonteTeste '-o' $execTeste
+if ($LASTEXITCODE -ne 0) {
+    throw 'Falha na compilacao do teste de estresse.'
+}
+
+& $execTeste
+if ($LASTEXITCODE -ne 0) {
+    throw 'Teste de estresse da ABB falhou.'
 }
 
 Write-Host "Pronto: $executavel"
