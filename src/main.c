@@ -243,13 +243,20 @@ int main(void) {
         char *partes[MAX_PARTES] = {NULL};
         int n;
 
-        if (strchr(linha, '\n') == NULL && !feof(stdin)) {
-            int ch;
-            do {
-                ch = getchar();
-            } while (ch != '\n' && ch != EOF);
-            erro_parametros();
-            continue;
+        /*
+         * Uma linha pode terminar em EOF sem '\n'. So rejeitamos
+         * quando o buffer encheu e ainda existem caracteres nela.
+         */
+        if (strchr(linha, '\n') == NULL &&
+            strlen(linha) == sizeof(linha) - 1) {
+            int ch = getchar();
+            if (ch != '\n' && ch != EOF) {
+                while (ch != '\n' && ch != EOF) {
+                    ch = getchar();
+                }
+                erro_parametros();
+                continue;
+            }
         }
 
         n = ler_partes(linha, partes);
