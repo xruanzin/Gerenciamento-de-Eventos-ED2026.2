@@ -1,14 +1,5 @@
-# Registro de apoio de IA para o relatorio
+# Uso de IA — notas para o relatório
 
-Ferramenta utilizada: ChatGPT.
+Usamos ChatGPT como apoio para organizar os TADs, preparar a primeira versão do código, montar os testes e configurar a compilação automática.
 
-Apoio inicial documentado:
-- planejamento da arquitetura e separacao das interfaces dos TADs;
-- geracao assistida do codigo-base de Atividade, ABB e interpretador de
-  comandos, para revisao, teste e validacao pelos integrantes;
-- elaboracao inicial de arquivos de teste e configuracao do GitHub Actions.
-
-Antes de entregar, atualizar este registro para refletir com precisao
-o que foi utilizado, o que os integrantes modificaram e dois exemplos
-especificos de sugestoes aproveitadas ou corrigidas. O relatorio deve
-ser fiel ao desenvolvimento real, sem minimizar ou exagerar a IA.
+Na versão final do relatório, vamos citar dois casos concretos em que uma sugestão ajudou ou precisou ser corrigida. Também vamos registrar as alterações e revisões feitas pela equipe. A descrição precisa corresponder ao trabalho real.
