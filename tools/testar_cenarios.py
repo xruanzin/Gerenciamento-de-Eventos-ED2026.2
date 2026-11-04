@@ -273,6 +273,7 @@ def executar(executavel, linhas):
 def main():
     parser = argparse.ArgumentParser(description="Verificação do protocolo de eventos")
     parser.add_argument("--executavel", type=Path, help="Compara também a saída do programa C")
+    parser.add_argument("--somente-abb", action="store_true", help="Testa apenas os comandos já integrados")
     parser.add_argument("--gerar", type=Path, help="Salva um cenário grande em arquivos .in/.out")
     args = parser.parse_args()
 
@@ -283,7 +284,7 @@ def main():
         linhas = arquivo_in.read_text(encoding="utf-8").splitlines()
         esperado = arquivo_out.read_text(encoding="utf-8").splitlines()
         comparar(nome + " (referência)", esperado, Modelo().processar(linhas))
-        if args.executavel:
+        if args.executavel and (not args.somente_abb or numero in (1, 6, 7, 8)):
             comparar(nome + " (C)", esperado, executar(args.executavel, linhas))
 
     linhas = gerar_cenario()
@@ -296,7 +297,7 @@ def main():
         args.gerar.with_suffix(".out").write_text("\n".join(esperado) + "\n", encoding="utf-8")
         print(f"Arquivos gerados: {args.gerar.with_suffix('.in')} / {args.gerar.with_suffix('.out')}")
 
-    if args.executavel:
+    if args.executavel and not args.somente_abb:
         comparar("Cenário grande (C)", esperado, executar(args.executavel, linhas))
 
 

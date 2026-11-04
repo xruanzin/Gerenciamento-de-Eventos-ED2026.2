@@ -16,6 +16,7 @@ jobs:
           make clean
           make
           make test-abb
+          python3 tools/testar_cenarios.py --executavel bin/eventos --somente-abb
 
   sanitizers:
     runs-on: ubuntu-latest
