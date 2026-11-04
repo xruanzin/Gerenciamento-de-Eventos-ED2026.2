@@ -1,21 +1,19 @@
-# Quem faz o quê
+# Organização dos módulos
 
-A ideia é separar os módulos e juntar tudo depois dos testes.
-
-### Primeira parte
-- [x] Atividade e ABB (inserção, busca, ordem, altura e limpeza).
+### Implementado
+- [x] Atividade e ABB: inserção, busca, percurso em ordem, altura e liberação.
 - [x] Leitura dos comandos e validações iniciais.
-- [x] Primeiro teste (`t01`) e compilação automática.
+- [x] Testes da ABB e compilação no Windows/Linux.
 
-### Segunda parte
-- [ ] Lista de inscritos: adicionar no fim e remover por matrícula.
-- [ ] Fila FIFO: entrada, saída e cancelamento em qualquer posição.
-- [ ] Histórico: guardar e mostrar os eventos na ordem correta.
+### Em desenvolvimento
+- [ ] Lista encadeada de inscritos.
+- [ ] Fila de espera FIFO.
+- [ ] Histórico de operações.
+- [ ] Integração de inscrições, cancelamentos e promoções.
 
-### Juntos
-- [ ] Ligar os módulos aos comandos de inscrição, cancelamento e aumento de vagas.
-- [ ] Conferir os cinco testes, incluindo erros e memória.
-- [ ] Revisar o relatório e preencher as participações reais.
-- [ ] Preparar o ZIP final para 06/12/2026.
+### Validação final
+- [ ] Conferência dos testes `t01` a `t05`.
+- [ ] Testes de memória e casos inválidos.
+- [ ] Relatório técnico, manifesto e pacote de entrega.
 
-A branch `dev-listas` está separada para o trabalho da segunda integrante. Antes de juntar na `main`, vale revisar os arquivos `.h` e testar o programa.
+A implementação dos comandos integrados está isolada no PR #3. A versão principal segue com as funcionalidades já testadas.

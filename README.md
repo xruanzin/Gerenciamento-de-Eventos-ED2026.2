@@ -1,43 +1,31 @@
 # Gerenciamento de Eventos — ED2026.2
 
-Trabalho de Estrutura de Dados da UECE, feito em C11.
+Sistema de inscrições em eventos acadêmicos, desenvolvido em C11 para a disciplina de Estrutura de Dados da UECE.
 
-O sistema organiza atividades acadêmicas, inscrições e filas de espera usando ABB e estruturas encadeadas.
+As atividades são organizadas em uma árvore binária de busca. Cada atividade possui uma lista de inscritos e uma fila de espera FIFO. As operações ficam registradas em um histórico encadeado.
 
-## Rodar no Windows
+## Compilação e testes
 
-Com o GCC do MSYS2 UCRT64 instalado, abra o PowerShell na pasta do projeto:
+**Windows — PowerShell (GCC/MSYS2 UCRT64)**
 
 ```powershell
 .\tools\windows.ps1
 ```
 
-O script compila `bin\eventos.exe` e confere o teste `t01`. Para rodar o programa:
-
-```powershell
-Get-Content testes\t01.in | .\bin\eventos.exe
-```
-
-Depois de integrar os módulos que faltam, rode `.\tools\windows.ps1 -Todos`.
-
-## Rodar no Linux
+**Linux — GCC**
 
 ```bash
-make clean && make
+make clean
+make
 make test-abb
 ```
 
-Ao final, `make test-all` deve passar nos cinco testes, pois a correção do professor usa Linux e GCC.
+O executável é gerado em `bin/eventos.exe` no Windows e `bin/eventos` no Linux. O programa lê comandos pela entrada padrão, sem menus.
 
-## Andamento
+## Estado do projeto
 
-- Feito: atividade, ABB, leitura de comandos e teste `t01`.
-- Falta: lista, fila, histórico e integração das operações de inscrição, cancelamento e promoção.
+A ABB, o cadastro de atividades e as consultas básicas estão funcionando. Os testes `t01` e `t06`–`t08` cobrem inserção, busca, ordenação, altura e casos inválidos, além de um teste de estresse com 300 atividades.
 
-A divisão está em [docs/divisao-de-tarefas.md](docs/divisao-de-tarefas.md).
+Lista, fila e histórico ainda estão em desenvolvimento. A integração dos comandos de inscrição, cancelamento e aumento de capacidade está no PR #3.
 
-Antes de entregar: preencher `manifesto.json`, concluir `relatorio.pdf` e organizar a pasta como `ED2026_2_EQXX` (com o número da equipe).
-
-## Revisão da ABB
-
-Além do `t01`, os testes `t06` a `t08` conferem árvore desbalanceada, entradas inválidas, linhas muito longas e arquivo sem quebra de linha no final. Também há um teste de 300 atividades.
+Os cinco testes obrigatórios (`t01`–`t05`) precisam passar antes da entrega. A pasta final deve seguir o padrão `ED2026_2_EQXX`.
