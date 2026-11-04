@@ -1,19 +1,13 @@
 # Organização dos módulos
 
-### Implementado
-- [x] Atividade e ABB: inserção, busca, percurso em ordem, altura e liberação.
-- [x] Leitura dos comandos e validações iniciais.
-- [x] Testes da ABB e compilação no Windows/Linux.
+| Área | Arquivos | Verificação |
+| --- | --- | --- |
+| Atividades e ABB | `atividade.c`, `abb.c` | `test_abb_stress.c`, `t01`, `t06`–`t08` |
+| Lista de inscritos | `lista.c` | `test_tads.c`, `t02`, `t03` |
+| Fila de espera | `fila.c` | `test_tads.c`, `t02`–`t04` |
+| Histórico | `historico.c` | `test_tads.c`, `t05` |
+| Integração | `main.c` | `t01`–`t05`, cenário de carga |
 
-### Em desenvolvimento
-- [ ] Lista encadeada de inscritos.
-- [ ] Fila de espera FIFO.
-- [ ] Histórico de operações.
-- [ ] Integração de inscrições, cancelamentos e promoções.
+Os módulos têm interfaces independentes em `.h`, permitindo revisão e melhoria separadas.
 
-### Validação final
-- [ ] Conferência dos testes `t01` a `t05`.
-- [ ] Testes de memória e casos inválidos.
-- [ ] Relatório técnico, manifesto e pacote de entrega.
-
-A implementação dos comandos integrados está isolada no PR #3. A versão principal segue com as funcionalidades já testadas.
+A distribuição de participação no relatório será baseada nas contribuições efetivas de cada integrante.
