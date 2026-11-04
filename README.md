@@ -29,3 +29,7 @@ A ABB, o cadastro de atividades e as consultas básicas estão funcionando. Os t
 Lista, fila e histórico ainda estão em desenvolvimento. A integração dos comandos de inscrição, cancelamento e aumento de capacidade está no PR #3.
 
 Os cinco testes obrigatórios (`t01`–`t05`) precisam passar antes da entrega. A pasta final deve seguir o padrão `ED2026_2_EQXX`.
+
+## Testes de protocolo
+
+`python tools/testar_cenarios.py` confere as saídas dos arquivos `t01`–`t08` usando um modelo independente. O mesmo programa gera um cenário fixo com 300 atividades e 5.000 solicitações de inscrição. A comparação com o executável C fica disponível com `--executavel bin/eventos.exe` (Windows) ou `--executavel bin/eventos` (Linux), após a integração.
