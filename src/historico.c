@@ -1,11 +1,61 @@
 #include "historico.h"
 
+#include <stdio.h>
 #include <stdlib.h>
+
+static const char *const tipos[] = {
+    "CADASTRO",
+    "INSCRICAO",
+    "ENTRADA_ESPERA",
+    "CANCEL_INSCRICAO",
+    "CANCEL_ESPERA",
+    "PROMOCAO",
+    "AUMENTO_CAPACIDADE"
+};
 
 void historico_inicializar(Historico *historico) {
     historico->inicio = NULL;
     historico->fim = NULL;
     historico->quantidade = 0;
+}
+
+int historico_registrar(Historico *historico, TipoEvento tipo,
+                       int codigo, int matricula) {
+    if (historico == NULL || tipo < EVENTO_CADASTRO ||
+        tipo > EVENTO_AUMENTO_CAPACIDADE) {
+        return 0;
+    }
+
+    NoEvento *novo = malloc(sizeof(*novo));
+    if (novo == NULL) {
+        return 0;
+    }
+
+    novo->sequencia = historico->quantidade + 1;
+    novo->tipo = tipo;
+    novo->codigo = codigo;
+    novo->matricula = matricula;
+    novo->proximo = NULL;
+
+    if (historico->fim == NULL) {
+        historico->inicio = novo;
+    } else {
+        historico->fim->proximo = novo;
+    }
+
+    historico->fim = novo;
+    historico->quantidade++;
+    return 1;
+}
+
+void historico_imprimir(const Historico *historico) {
+    printf("HISTORICO %zu\n", historico->quantidade);
+
+    for (const NoEvento *atual = historico->inicio;
+         atual != NULL; atual = atual->proximo) {
+        printf("EVENTO %zu %s %d %d\n", atual->sequencia,
+               tipos[atual->tipo], atual->codigo, atual->matricula);
+    }
 }
 
 void historico_limpar(Historico *historico) {
@@ -19,11 +69,3 @@ void historico_limpar(Historico *historico) {
     historico->fim = NULL;
     historico->quantidade = 0;
 }
-
-/*
- * TODO (segunda integrante):
- * - registrar eventos em ordem cronologica em O(1);
- * - sequencia deve comecar em 1;
- * - armazenar VALORES (nao ponteiros para nos removiveis);
- * - imprimir exatamente o contrato de HISTORICO.
- */

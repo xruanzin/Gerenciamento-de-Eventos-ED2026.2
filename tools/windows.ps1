@@ -1,5 +1,6 @@
 param(
-    [switch]$Todos
+    [switch]$Todos,
+    [switch]$Demo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,10 +46,7 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Falha na compilacao.'
 }
 
-$testes = @('t01', 't06', 't07', 't08')
-if ($Todos) {
-    $testes = @('t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08')
-}
+$testes = @('t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08')
 
 foreach ($teste in $testes) {
     $entrada = Join-Path $raiz "testes\$teste.in"
@@ -95,4 +93,31 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Teste de estresse da ABB falhou.'
 }
 
+$fontesTads = @('lista.c', 'fila.c', 'historico.c') |
+    ForEach-Object { Join-Path $raiz "src\$_" }
+$fonteTads = Join-Path $raiz 'testes\test_tads.c'
+$exeTads = Join-Path $bin 'test_tads.exe'
+& $gcc '-std=c11' '-Wall' '-Wextra' '-Wpedantic' '-O2' @fontesTads $fonteTads '-o' $exeTads
+if ($LASTEXITCODE -ne 0) { throw 'Falha na compilacao dos TADs.' }
+& $exeTads
+if ($LASTEXITCODE -ne 0) { throw 'Teste dos TADs falhou.' }
+
+$python = Get-Command 'python' -ErrorAction SilentlyContinue
+if ($python) {
+    & $python.Source (Join-Path $raiz 'tools\testar_cenarios.py') '--executavel' $executavel
+    if ($LASTEXITCODE -ne 0) { throw 'Divergencia em relacao ao modelo de referencia.' }
+} else {
+    Write-Host 'Python nao encontrado; comparacao com modelo nao executada.'
+}
+
 Write-Host "Pronto: $executavel"
+
+if ($Demo) {
+    Write-Host ''
+    Write-Host 'Teste completo (t05):'
+    $arquivoDemo = Join-Path $bin 't05.demo.out'
+    $processoDemo = Start-Process -FilePath $executavel -NoNewWindow -Wait -PassThru `
+        -RedirectStandardInput (Join-Path $raiz 'testes\t05.in') -RedirectStandardOutput $arquivoDemo
+    if ($processoDemo.ExitCode -ne 0) { throw 'Falha na demonstracao.' }
+    Get-Content -LiteralPath $arquivoDemo
+}

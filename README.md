@@ -1,35 +1,43 @@
 # Gerenciamento de Eventos — ED2026.2
 
-Sistema de inscrições em eventos acadêmicos, desenvolvido em C11 para a disciplina de Estrutura de Dados da UECE.
+Sistema de inscrições em eventos acadêmicos desenvolvido em C11 para a disciplina de Estrutura de Dados da UECE.
 
-As atividades são organizadas em uma árvore binária de busca. Cada atividade possui uma lista de inscritos e uma fila de espera FIFO. As operações ficam registradas em um histórico encadeado.
+As atividades são armazenadas em uma árvore binária de busca (ABB). Cada uma mantém sua lista de inscritos e fila de espera FIFO. O histórico registra as operações em ordem cronológica.
 
-## Compilação e testes
+## Windows
 
-**Windows — PowerShell (GCC/MSYS2 UCRT64)**
+Com o GCC do MSYS2 UCRT64, no PowerShell:
 
 ```powershell
 .\tools\windows.ps1
 ```
 
-**Linux — GCC**
+Para ver um caso completo, com inscrições, cancelamentos, promoções e histórico:
+
+```powershell
+.\tools\windows.ps1 -Demo
+```
+
+Executável: `bin\eventos.exe`.
+
+## Linux
 
 ```bash
 make clean
 make
-make test-abb
+make check
+./bin/eventos < testes/t05.in
 ```
 
-O executável é gerado em `bin/eventos.exe` no Windows e `bin/eventos` no Linux. O programa lê comandos pela entrada padrão, sem menus.
+O `make check` executa os testes de estrutura, compara as saídas esperadas e confere um cenário gerado com 300 atividades e 5.000 solicitações de inscrição.
 
-## Estado do projeto
+## Organização
 
-A ABB, o cadastro de atividades e as consultas básicas estão funcionando. Os testes `t01` e `t06`–`t08` cobrem inserção, busca, ordenação, altura e casos inválidos, além de um teste de estresse com 300 atividades.
+- `src/`: TADs de atividade, ABB, lista, fila e histórico; processamento dos comandos.
+- `testes/`: cinco casos exigidos (`t01`–`t05`), testes adicionais e testes dos TADs.
+- `tools/`: compilação no Windows e validação independente do protocolo.
+- `docs/`: requisitos e documentação técnica.
 
-Lista, fila e histórico ainda estão em desenvolvimento. A integração dos comandos de inscrição, cancelamento e aumento de capacidade está no PR #3.
+O programa lê comandos pela entrada padrão e escreve somente as respostas do protocolo.
 
-Os cinco testes obrigatórios (`t01`–`t05`) precisam passar antes da entrega. A pasta final deve seguir o padrão `ED2026_2_EQXX`.
-
-## Testes de protocolo
-
-`python tools/testar_cenarios.py` confere as saídas dos arquivos `t01`–`t08` usando um modelo independente. O mesmo programa gera um cenário fixo com 300 atividades e 5.000 solicitações de inscrição. A comparação com o executável C fica disponível com `--executavel bin/eventos.exe` (Windows) ou `--executavel bin/eventos` (Linux), após a integração.
+A entrega deve conter a pasta `ED2026_2_EQXX`, com o número oficial da equipe, o `manifesto.json` preenchido e o `relatorio.pdf`. Consulte [requisitos](docs/requisitos.md).

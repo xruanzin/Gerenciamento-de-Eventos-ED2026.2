@@ -28,11 +28,9 @@ typedef struct {
 } Historico;
 
 void historico_inicializar(Historico *historico);
-void historico_limpar(Historico *historico);
-
-/* PENDENTE: implementacao da segunda integrante. */
 int historico_registrar(Historico *historico, TipoEvento tipo,
                        int codigo, int matricula);
 void historico_imprimir(const Historico *historico);
+void historico_limpar(Historico *historico);
 
 #endif

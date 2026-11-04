@@ -11,7 +11,7 @@
 #define TAM_LINHA 2048
 #define MAX_PARTES 5
 
-/* Valida numeros inteiros positivos sem aceitar sinal ou letras. */
+/* Apenas inteiros positivos em notacao decimal. */
 static int ler_positivo(const char *texto, int *numero) {
     const unsigned char *p = (const unsigned char *)texto;
     char *fim;
@@ -66,6 +66,18 @@ static int ler_partes(char *linha, char *partes[MAX_PARTES]) {
     return n;
 }
 
+static void falha_memoria(void) {
+    fputs("Falha de memoria.\n", stderr);
+    exit(EXIT_FAILURE);
+}
+
+static void registrar(Historico *historico, TipoEvento tipo,
+                     int codigo, int matricula) {
+    if (!historico_registrar(historico, tipo, codigo, matricula)) {
+        falha_memoria();
+    }
+}
+
 static void erro_parametros(void) {
     puts("ERRO PARAMETROS");
 }
@@ -78,12 +90,9 @@ static Atividade *buscar_existente(ABB *arvore, int codigo) {
     return atividade;
 }
 
-/*
- * Implementados nesta etapa: CRIAR, BUSCAR, LISTAR, ARVORE, RELATORIO,
- * consultas vazias e FIM. Demais comandos aguardam os TADs da colega.
- * Nao usar esta versao como entrega final antes da integracao.
- */
-static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
+/* Processamento dos comandos conforme o protocolo de entrada. */
+static int executar(char *partes[MAX_PARTES], int n, ABB *arvore,
+                    Historico *historico) {
     const char *comando;
     int codigo, numero;
     Atividade *atividade;
@@ -118,13 +127,13 @@ static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
         }
         resultado = abb_inserir(arvore, codigo, numero, partes[3]);
         if (resultado == -1) {
-            fputs("Falha na alocacao de memoria.\n", stderr);
-            exit(EXIT_FAILURE);
+            falha_memoria();
         }
         if (resultado == 0) {
             erro_parametros();
             return 0;
         }
+        registrar(historico, EVENTO_CADASTRO, codigo, 0);
         printf("OK CRIAR %d\n", codigo);
         return 0;
     }
@@ -163,8 +172,7 @@ static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
             erro_parametros();
             return 0;
         }
-        /* TODO: substituir pela consulta real ao historico da equipe. */
-        puts("HISTORICO 0");
+        historico_imprimir(historico);
         return 0;
     }
 
@@ -182,11 +190,21 @@ static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
         if (strcmp(comando, "BUSCAR") == 0) {
             imprimir_atividade(atividade, NULL);
         } else if (strcmp(comando, "INSCRITOS") == 0) {
-            /* TODO: percorrer a lista encadeada na etapa de integracao. */
-            printf("INSCRITOS %d 0\n", codigo);
+            const NoLista *no = atividade->inscritos.inicio;
+            printf("INSCRITOS %d %d", codigo, atividade->qtdInscritos);
+            while (no != NULL) {
+                printf(" %d", no->estudante.matricula);
+                no = no->proximo;
+            }
+            putchar('\n');
         } else {
-            /* TODO: percorrer a fila FIFO na etapa de integracao. */
-            printf("ESPERA %d 0\n", codigo);
+            const NoFila *no = atividade->espera.inicio;
+            printf("ESPERA %d %d", codigo, atividade->qtdEspera);
+            while (no != NULL) {
+                printf(" %d", no->estudante.matricula);
+                no = no->proximo;
+            }
+            putchar('\n');
         }
         return 0;
     }
@@ -198,11 +216,35 @@ static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
             erro_parametros();
             return 0;
         }
-        if (buscar_existente(arvore, codigo) == NULL) {
+        atividade = buscar_existente(arvore, codigo);
+        if (atividade == NULL) {
             return 0;
         }
-        /* TODO: integrar lista/fila e registrar evento. */
-        erro_parametros();
+        if (lista_contem(&atividade->inscritos, numero) ||
+            fila_contem(&atividade->espera, numero)) {
+            puts("ERRO ALUNO_DUPLICADO");
+            return 0;
+        }
+
+        Estudante estudante;
+        estudante.matricula = numero;
+        memcpy(estudante.nome, partes[3], strlen(partes[3]) + 1);
+        if (atividade->qtdInscritos < atividade->capacidade) {
+            if (!lista_adicionar_fim(&atividade->inscritos, &estudante)) {
+                falha_memoria();
+            }
+            atividade->qtdInscritos++;
+            registrar(historico, EVENTO_INSCRICAO, codigo, numero);
+            printf("OK INSCRITO %d %d\n", codigo, numero);
+        } else {
+            if (!fila_enfileirar(&atividade->espera, &estudante)) {
+                falha_memoria();
+            }
+            atividade->qtdEspera++;
+            registrar(historico, EVENTO_ENTRADA_ESPERA, codigo, numero);
+            printf("OK ESPERA %d %d %d\n",
+                   codigo, numero, atividade->qtdEspera);
+        }
         return 0;
     }
 
@@ -222,8 +264,70 @@ static int executar(char *partes[MAX_PARTES], int n, ABB *arvore) {
             erro_parametros();
             return 0;
         }
-        /* TODO: implementar cancelamento, aumento e promocoes FIFO. */
-        erro_parametros();
+        if (strcmp(comando, "CANCELAR") == 0) {
+            if (lista_contem(&atividade->inscritos, numero)) {
+                if (!lista_remover_matricula(&atividade->inscritos, numero)) {
+                    falha_memoria();
+                }
+                atividade->qtdInscritos--;
+                registrar(historico, EVENTO_CANCEL_INSCRICAO, codigo, numero);
+                printf("OK CANCELADO_INSCRITO %d %d\n", codigo, numero);
+
+                if (atividade->qtdEspera > 0) {
+                    Estudante primeiro;
+                    Estudante retirado;
+                    if (!fila_primeiro(&atividade->espera, &primeiro)) {
+                        falha_memoria();
+                    }
+                    if (!lista_adicionar_fim(&atividade->inscritos, &primeiro)) {
+                        falha_memoria();
+                    }
+                    if (!fila_desenfileirar(&atividade->espera, &retirado)) {
+                        falha_memoria();
+                    }
+                    atividade->qtdEspera--;
+                    atividade->qtdInscritos++;
+                    registrar(historico, EVENTO_PROMOCAO,
+                             codigo, retirado.matricula);
+                    printf("PROMOVIDO %d %d\n", codigo, retirado.matricula);
+                }
+            } else if (fila_contem(&atividade->espera, numero)) {
+                if (!fila_cancelar_matricula(&atividade->espera, numero)) {
+                    falha_memoria();
+                }
+                atividade->qtdEspera--;
+                registrar(historico, EVENTO_CANCEL_ESPERA, codigo, numero);
+                printf("OK CANCELADO_ESPERA %d %d\n", codigo, numero);
+            } else {
+                puts("ERRO ALUNO_NAO_ENCONTRADO");
+            }
+            return 0;
+        }
+
+        atividade->capacidade += numero;
+        registrar(historico, EVENTO_AUMENTO_CAPACIDADE, codigo, 0);
+        int vagas = atividade->capacidade - atividade->qtdInscritos;
+        int k = atividade->qtdEspera < vagas ? atividade->qtdEspera : vagas;
+        printf("OK AUMENTAR %d %d %d\n",
+               codigo, atividade->capacidade, k);
+        for (int i = 0; i < k; i++) {
+            Estudante primeiro;
+            Estudante retirado;
+            if (!fila_primeiro(&atividade->espera, &primeiro)) {
+                falha_memoria();
+            }
+            if (!lista_adicionar_fim(&atividade->inscritos, &primeiro)) {
+                falha_memoria();
+            }
+            if (!fila_desenfileirar(&atividade->espera, &retirado)) {
+                falha_memoria();
+            }
+            atividade->qtdEspera--;
+            atividade->qtdInscritos++;
+            registrar(historico, EVENTO_PROMOCAO,
+                     codigo, retirado.matricula);
+            printf("PROMOVIDO %d %d\n", codigo, retirado.matricula);
+        }
         return 0;
     }
 
@@ -260,7 +364,7 @@ int main(void) {
         }
 
         n = ler_partes(linha, partes);
-        if (executar(partes, n, &arvore)) {
+        if (executar(partes, n, &arvore, &historico)) {
             break;
         }
     }
