@@ -3,7 +3,6 @@
 
 #include "estudante.h"
 
-/* Lista simplesmente encadeada com inicio e fim. */
 typedef struct NoLista {
     Estudante estudante;
     struct NoLista *proximo;
@@ -15,11 +14,9 @@ typedef struct {
 } Lista;
 
 void lista_inicializar(Lista *lista);
-void lista_limpar(Lista *lista);
-
-/* PENDENTE: implementacao da segunda integrante. */
 int lista_contem(const Lista *lista, int matricula);
 int lista_adicionar_fim(Lista *lista, const Estudante *estudante);
 int lista_remover_matricula(Lista *lista, int matricula);
+void lista_limpar(Lista *lista);
 
 #endif
