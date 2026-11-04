@@ -1,23 +1,12 @@
 # Integração dos comandos
 
-Esta pasta guarda a versão preparada de `main.c`. Ainda não substitui o programa principal.
+`main_integrado.c` reúne as regras de inscrição, cancelamento, aumento de capacidade e consultas. O arquivo está separado de `src/main.c` porque as implementações de lista, fila e histórico ainda não foram concluídas.
 
-Ela conecta os TADs de lista, fila e histórico aos comandos de inscrição, cancelamento, aumento de vagas e consultas. A ABB continua a mesma.
+A interface segue os protótipos de `src/lista.h`, `src/fila.h` e `src/historico.h`. A integração será validada pelos testes `t01`–`t05`, incluindo ordem FIFO e histórico de eventos.
 
-## Quando os TADs estiverem prontos
+O teste `testes/test_tads.c` cobre inserções e remoções nas extremidades e no meio das estruturas. Por enquanto, a automação verifica apenas a sintaxe do código integrado.
 
-1. Conferir os retornos das funções em `src/lista.h`, `src/fila.h` e `src/historico.h`.
-2. Substituir os dois includes `../src/` por `""` e copiar o conteúdo de `main_integrado.c` para `src/main.c`.
-3. Compilar no Windows e rodar `./tools/windows.ps1 -Todos`.
-4. Conferir a ordem dos eventos em `testes/t05.out` e executar `make test-all` no Linux.
-
-Até essa integração, não é correto dizer que inscrição, cancelamento e histórico estão concluídos. O código desta pasta já passa na verificação de sintaxe, mas precisa ser testado com os TADs reais.
-
-### Testes dos TADs
-
-O arquivo `testes/test_tads.c` reúne casos de remoção no início, meio e fim, manutenção dos ponteiros, FIFO e sequência do histórico. Ele só poderá ser executado depois da implementação das funções pendentes; por enquanto, o CI verifica sua sintaxe.
-
-No Windows, depois de implementar os TADs:
+**Teste dos TADs no Windows (GCC/MSYS2 UCRT64):**
 
 ```powershell
 & "C:\msys64\ucrt64\bin\gcc.exe" -std=c11 -Wall -Wextra -Wpedantic testes\test_tads.c src\lista.c src\fila.c src\historico.c -o bin\test_tads.exe
