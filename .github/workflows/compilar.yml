@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Conferir respostas esperadas
+        run: python3 tools/testar_cenarios.py
       - name: Compilar e testar com GCC
         run: |
           make clean
