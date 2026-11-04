@@ -1,12 +1,13 @@
-# Pontos para conferir na integração
+# Integração
 
-- Toda atividade cadastrada deve gerar `CADASTRO` no histórico.
-- Duplicidade de matrícula: procurar na lista **e** na fila antes de inserir.
-- Cancelamento de inscrito: remover da lista e promover o primeiro da fila, se houver.
-- Cancelamento na espera: retirar só aquele aluno, sem promoção.
-- Aumento de capacidade: promover vários, sem alterar a ordem FIFO.
-- Cada promoção precisa de evento separado, na sequência correta.
-- `INSCRITOS` e `ESPERA` devem mostrar as matrículas na ordem da estrutura.
-- Operações rejeitadas não mudam contadores nem histórico.
+O fluxo dos comandos está em `integracao/main_integrado.c`. Faltam os TADs de lista, fila e histórico para executar essa versão do programa.
 
-O próximo passo é implementar os métodos pendentes em `src/lista.c`, `src/fila.c` e `src/historico.c`. Depois, usar o arquivo `integracao/main_integrado.c`.
+Casos importantes:
+- Cadastro registra `CADASTRO`.
+- A matrícula não pode aparecer na lista e na fila da mesma atividade.
+- Cancelar uma inscrição libera vaga e promove o primeiro da fila.
+- Cancelar uma reserva não gera promoção.
+- Aumento de capacidade promove o máximo possível em ordem FIFO.
+- Cada promoção gera seu próprio evento.
+- Consultas preservam a ordem das estruturas.
+- Operações inválidas não alteram o estado.
