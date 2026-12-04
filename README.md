@@ -18,7 +18,13 @@ O menu normal mostra a ocupação e as operações do evento. Com `--interativo 
 
 ## Windows
 
-Com GCC do MSYS2 UCRT64 e Windows PowerShell 5.1, abra `Abrir menu.bat` ou `Abrir debug.bat` com um duplo clique na raiz do projeto. Os atalhos compilam o código antes de abrir o modo escolhido, sem executar os testes nem atualizar o repositório automaticamente.
+Com GCC do MSYS2 UCRT64 e Windows PowerShell 5.1, compile e crie os atalhos locais na raiz do projeto:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\windows.ps1 -Atalhos
+```
+
+Abra `Abrir menu.lnk` ou `Abrir debug.lnk` com um duplo clique. Ambos apontam diretamente para `bin\eventos.exe`, com os argumentos do modo escolhido. Não compilam nem executam scripts ou testes ao abrir. Repita o comando após alterações no código ou mudança de pasta. Os atalhos são locais e não são versionados.
 
 Para executar pelo terminal, use na raiz do projeto:
 

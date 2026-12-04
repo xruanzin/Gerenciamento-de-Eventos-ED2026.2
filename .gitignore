@@ -8,3 +8,5 @@ resultado.out
 .DS_Store
 .vscode/
 __pycache__/
+/Abrir menu.lnk
+/Abrir debug.lnk
