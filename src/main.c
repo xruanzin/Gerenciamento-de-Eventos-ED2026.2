@@ -142,23 +142,24 @@ static int executar_protocolo(Sistema *s) {
 }
 
 int main(int argc, char **argv) {
-    int interativo = 0, cores = 1;
+    int interativo = 0, cores = 1, depurar = 0;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--interativo") == 0 && !interativo) interativo = 1;
+        else if (strcmp(argv[i], "--debug") == 0 && !depurar) depurar = 1;
         else if (strcmp(argv[i], "--sem-cores") == 0 && cores) cores = 0;
         else {
-            fputs("Uso: eventos [--interativo [--sem-cores]]\n", stderr);
+            fputs("Uso: eventos [--interativo [--debug] [--sem-cores]]\n", stderr);
             return EXIT_FAILURE;
         }
     }
-    if (!interativo && !cores) {
-        fputs("--sem-cores exige --interativo.\n", stderr);
+    if (!interativo && (!cores || depurar)) {
+        fprintf(stderr, "%s exige --interativo.\n", depurar ? "--debug" : "--sem-cores");
         return EXIT_FAILURE;
     }
     Sistema s;
     abb_inicializar(&s.arvore);
     historico_inicializar(&s.historico);
-    int estado = interativo ? interface_executar(&s, cores) : executar_protocolo(&s);
+    int estado = interativo ? interface_executar(&s, cores, depurar) : executar_protocolo(&s);
     if (estado < 0) fputs("Falha de memoria.\n", stderr);
     abb_limpar(&s.arvore);
     historico_limpar(&s.historico);

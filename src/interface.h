@@ -3,6 +3,6 @@
 
 #include "sistema.h"
 
-int interface_executar(Sistema *s, int cores);
+int interface_executar(Sistema *s, int cores, int depurar);
 
 #endif
