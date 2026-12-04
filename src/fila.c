@@ -65,7 +65,7 @@ int fila_primeiro(const Fila *fila, Estudante *primeiro) {
     return 1;
 }
 
-int fila_cancelar_matricula(Fila *fila, int matricula) {
+int fila_retirar(Fila *fila, int matricula, Estudante *retirado) {
     NoFila *anterior = NULL;
     NoFila *atual = fila->inicio;
 
@@ -85,8 +85,15 @@ int fila_cancelar_matricula(Fila *fila, int matricula) {
     if (fila->fim == atual) {
         fila->fim = anterior;
     }
+    if (retirado != NULL) {
+        *retirado = atual->estudante;
+    }
     free(atual);
     return 1;
+}
+
+int fila_cancelar_matricula(Fila *fila, int matricula) {
+    return fila_retirar(fila, matricula, NULL);
 }
 
 void fila_limpar(Fila *fila) {
