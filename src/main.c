@@ -2,6 +2,7 @@
 #include "verificar.h"
 #include "entrada.h"
 #include "protocolo.h"
+#include "persistencia.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,8 +38,15 @@ int main(int argc, char **argv) {
     Sistema s;
     abb_inicializar(&s.arvore);
     historico_inicializar(&s.historico);
-    int estado = interativo ? interface_executar(&s, cores, depurar) : executar_protocolo(&s);
-    if (estado < 0) fputs("Falha de memoria.\n", stderr);
+    int estado;
+    if (interativo) {
+        if (persistencia_abrir(&s)) {
+            verificar_sistema(&s);
+            estado = interface_executar(&s, cores, depurar);
+            persistencia_fechar();
+        } else estado = -2;
+    } else estado = executar_protocolo(&s);
+    if (estado == -1) fputs("Falha de memoria.\n", stderr);
     abb_limpar(&s.arvore);
     historico_limpar(&s.historico);
     return estado < 0 || ferror(stdin) ? EXIT_FAILURE : EXIT_SUCCESS;

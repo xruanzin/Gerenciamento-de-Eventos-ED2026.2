@@ -2,15 +2,20 @@
 
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
 def testar_interface(executavel):
-    def menu(entrada, depurar=False):
+    def menu(entrada, depurar=False, pasta=None):
         args = [str(executavel.resolve()), "--interativo", "--sem-cores"]
         if depurar:
             args.append("--debug")
-        p = subprocess.run(args,
+        if pasta is None:
+            with tempfile.TemporaryDirectory() as temporario:
+                return menu(entrada, depurar, Path(temporario))
+        p = subprocess.run(args, cwd=pasta,
                            input=entrada, capture_output=True, text=True, timeout=15, check=True)
         assert not p.stderr and "\x1b" not in p.stdout
         return p.stdout
@@ -118,6 +123,78 @@ def testar_interface(executavel):
     tabela = saida.split("SITUACAO\n", 1)[1].split("----", 1)[0]
     assert "Outras atividades: 1" in saida and all(nome in tabela for nome in nomes)
     print("Menu normal, depuracao, promocao FIFO, historico, percursos e EOF: OK")
+
+    with tempfile.TemporaryDirectory() as temporario:
+        pasta = Path(temporario)
+        arquivo = pasta / "eventos.estado"
+        menu("1\n50\n1\nOficina\n1\n30\n2\nAula\n1\n70\n1\nLab\n"
+             "3\n50\n101\nAna\n3\n50\n102\nBruno\n3\n50\n103\nCarla\n0\n", pasta=pasta)
+        original = arquivo.read_bytes()
+        saida = menu("1\n2\n50\n3\n50\n4\n0\n", True, pasta)
+        conferir_ordem(saida, (
+            "Raiz: 50   Menor: 30   Maior: 70", "Pre-ordem: 50 30 70",
+            "1. [101 - Ana] INICIO FIM", "1. [102 - Bruno] PRIMEIRO",
+            "2. [103 - Carla] ULTIMO", "Proximo: 102 - Bruno", "Total de registros: 6",
+        ))
+        assert arquivo.read_bytes() == original
+        saida = menu("5\nCANCELAR 50 101\n0\n", True, pasta)
+        assert "PROMOVIDO 50 102" in saida
+        saida = menu("2\n50\n3\n50\n4\n0\n", True, pasta)
+        conferir_ordem(saida, ("1. [102 - Bruno] INICIO FIM",
+                               "1. [103 - Carla] PRIMEIRO ULTIMO",
+                               "CANCEL_INSCRICAO", "PROMOCAO", "Total de registros: 8"))
+        assert "[101 - Ana]" not in saida
+        saida = menu("5\nAUMENTAR 50 1\n0\n", True, pasta)
+        assert "PROMOVIDO 50 103" in saida
+        saida = menu("6\n7\n0\n", pasta=pasta)
+        assert "Total de registros: 10" in saida and "Em espera: 0" in saida
+        saida = menu("2\n50\n3\n50\n0\n", True, pasta)
+        conferir_ordem(saida, ("1. [102 - Bruno] INICIO", "2. [103 - Carla] FIM", "Fila vazia."))
+        original = arquivo.read_bytes()
+        oficial = subprocess.run([str(executavel.resolve())], cwd=pasta,
+                                 input="ARVORE\nHISTORICO\nCRIAR 99 1 Teste\nFIM\n",
+                                 capture_output=True, text=True, check=True, timeout=15)
+        assert oficial.stdout.splitlines() == ["ARVORE 0 -1", "HISTORICO 0", "OK CRIAR 99", "FIM"]
+        assert arquivo.read_bytes() == original
+        menu("6\nN\n0\n", True, pasta)
+        assert arquivo.read_bytes() == original
+        menu("6\nS\n0\n", True, pasta)
+        assert "Atividades: 0   Inscritos: 0   Em espera: 0   Eventos: 0" in menu("0\n", True, pasta)
+        # O fechamento forcado da janela nao depende da opcao Sair.
+        p = subprocess.Popen([str(executavel.resolve()), "--interativo", "--sem-cores"],
+                             cwd=pasta, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE)
+        try:
+            p.stdin.write(b"1\n10\n1\nOficina\n")
+            p.stdin.flush()
+            # O segundo painel so aparece depois de salvar; o prompt faz fflush.
+            def aguardar_painel():
+                paineis = 0
+                while paineis < 2:
+                    linha = p.stdout.readline()
+                    assert linha, "Programa encerrou antes do segundo painel"
+                    if b"GERENCIAMENTO DE EVENTOS" in linha:
+                        paineis += 1
+
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                futuro = executor.submit(aguardar_painel)
+                try:
+                    futuro.result(timeout=15)
+                finally:
+                    p.kill()
+        finally:
+            if p.poll() is None:
+                p.kill()
+            p.communicate(timeout=15)
+        assert "Raiz: 10" in menu("1\n0\n", True, pasta)
+        # Arquivo truncado nao pode ser silenciosamente substituido.
+        arquivo.write_bytes(b"ED2026_ESTADO_1\nA 10 1 1 0 Oficina\n")
+        antes = arquivo.read_bytes()
+        erro = subprocess.run([str(executavel.resolve()), "--interativo", "--sem-cores"],
+                              cwd=pasta, input="0\n", capture_output=True, text=True, timeout=15)
+        assert erro.returncode != 0 and "Arquivo preservado" in erro.stderr
+        assert arquivo.read_bytes() == antes
+    print("Persistencia, reabertura, fechamento forcado e isolamento do protocolo: OK")
 
 
 if __name__ == "__main__":

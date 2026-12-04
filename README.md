@@ -39,6 +39,12 @@ Para executar pelo terminal, use na raiz do projeto:
 
 O primeiro comando compila e executa os testes. A comparação com o modelo também requer Python 3. A opção `-Demo` exibe o caso integrado t05. A opção `-Interativo` compila e abre o menu normal diretamente; combine com `-Depurar` para abrir o menu de depuração.
 
+### Dados salvos
+
+Os modos interativo e debug compartilham `eventos.estado` no diretório de execução (a raiz do projeto ao usar os atalhos). Cada operação bem-sucedida salva a ABB em pré-ordem, os inscritos, a fila e o histórico. Ao reabrir, os TADs são reconstruídos com memória dinâmica, sem salvar ponteiros. O arquivo temporário é substituído somente após a escrita completa. Um arquivo inválido impede a abertura e é preservado.
+
+Use uma sessão por diretório: uma segunda janela é bloqueada enquanto a primeira estiver aberta. O modo oficial não lê nem grava esses arquivos. Para começar de novo, use [6] Reiniciar dados no debug e confirme; isso apaga as atividades e o histórico. Os arquivos de estado são locais e não devem ser incluídos na entrega. O salvamento ocorre após cada alteração, não apenas ao sair; uma interrupção durante a própria gravação pode perder a última operação.
+
 ### Exemplo de depuração
 
 Na opção [5], execute `CRIAR 10 1 Oficina`, `INSCRIVER 10 101 Ana` e `INSCRIVER 10 102 Bruno` (um comando por vez). Examine a fila pela opção [3], código 10. Execute `CANCELAR 10 101` e examine a lista [2] e a fila [3]. Bruno deve estar inscrito e a fila vazia. O histórico [4] mostra `CANCEL_INSCRICAO` antes de `PROMOCAO`.
@@ -59,11 +65,12 @@ Os comandos de verificação completa usam Python 3. O teste de falhas usa o lin
 
 - `src/abb.*`, `atividade.*`, `lista.*`, `fila.*`, `historico.*` — estruturas encadeadas.
 - `src/sistema.*` — cadastro, inscrição, cancelamento, promoção e remoção.
+- `src/persistencia.*` — salvamento e reconstrução dos TADs nos modos interativos.
 - `src/main.c`, `protocolo.*`, `entrada.*`, `interface.*` — protocolo, leitura e menu. As verificações de depuração estão em `verificar.*`.
 - `testes/` e `tools/` — exemplos de protocolo, testes dos TADs, modelo Python e script de Windows.
 - O pacote acadêmico de revisão inclui o PDF e o fonte editável do relatório.
 
-Os dados duram uma sessão. A ABB preserva a ordem de inserção. Entradas ordenadas podem produzir altura linear, e os percursos recursivos usam a pilha proporcionalmente à altura. Os testes cobrem uma cadeia com 300 atividades.
+No modo oficial, os dados duram apenas uma sessão. A ABB preserva a ordem de inserção. Entradas ordenadas podem produzir altura linear, e os percursos recursivos usam a pilha proporcionalmente à altura. Os testes cobrem uma cadeia com 300 atividades.
 
 ## Entrega
 
