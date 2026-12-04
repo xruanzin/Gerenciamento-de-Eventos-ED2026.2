@@ -5,12 +5,12 @@
     {
       "nome": "PREENCHER_NOME_INTEGRANTE_1",
       "matricula": "PREENCHER_MATRICULA_1",
-      "participacao_percentual": 50
+      "participacao_percentual": 0
     },
     {
       "nome": "PREENCHER_NOME_INTEGRANTE_2",
       "matricula": "PREENCHER_MATRICULA_2",
-      "participacao_percentual": 50
+      "participacao_percentual": 0
     }
   ],
   "linguagem": "C11",
