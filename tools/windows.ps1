@@ -2,13 +2,18 @@ param(
     [switch]$Todos,
     [switch]$Demo,
     [switch]$Interativo,
-    [switch]$Depurar
+    [switch]$Depurar,
+    [switch]$Atalhos
 )
 
 $ErrorActionPreference = 'Stop'
 
 if ($Depurar -and -not $Interativo) {
     throw '-Depurar exige -Interativo.'
+}
+
+if ($Atalhos -and ($Interativo -or $Demo -or $Todos)) {
+    throw '-Atalhos deve ser usado separadamente.'
 }
 
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -46,10 +51,27 @@ if ($fontes.Count -eq 0) {
     throw 'Nenhum arquivo C encontrado.'
 }
 
-Write-Host 'Compilando para Windows...'
 & $gcc '-std=c11' '-Wall' '-Wextra' '-Wpedantic' '-O2' @fontes '-o' $executavel
 if ($LASTEXITCODE -ne 0) {
     throw 'Falha na compilacao.'
+}
+
+if ($Atalhos) {
+    $shell = New-Object -ComObject WScript.Shell
+    $modos = @(
+        @{ Nome = 'Abrir menu.lnk'; Argumentos = '--interativo' }
+        @{ Nome = 'Abrir debug.lnk'; Argumentos = '--interativo --debug' }
+    )
+    foreach ($modo in $modos) {
+        $atalho = $shell.CreateShortcut((Join-Path $raiz $modo.Nome))
+        $atalho.TargetPath = $executavel
+        $atalho.Arguments = $modo.Argumentos
+        $atalho.WorkingDirectory = $raiz
+        $atalho.IconLocation = "$executavel,0"
+        $atalho.Save()
+    }
+    Write-Host 'Atalhos criados: Abrir menu e Abrir debug.'
+    exit 0
 }
 
 if ($Interativo) {
