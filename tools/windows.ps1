@@ -1,10 +1,15 @@
 param(
     [switch]$Todos,
     [switch]$Demo,
-    [switch]$Interativo
+    [switch]$Interativo,
+    [switch]$Depurar
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($Depurar -and -not $Interativo) {
+    throw '-Depurar exige -Interativo.'
+}
 
 $raiz = Split-Path -Parent $PSScriptRoot
 $bin = Join-Path $raiz 'bin'
@@ -48,7 +53,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if ($Interativo) {
-    & $executavel '--interativo'
+    if ($Depurar) {
+        & $executavel '--interativo' '--debug'
+    } else {
+        & $executavel '--interativo'
+    }
     exit $LASTEXITCODE
 }
 
