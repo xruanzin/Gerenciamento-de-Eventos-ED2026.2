@@ -18,7 +18,9 @@ O menu normal mostra a ocupação e as operações do evento. Com `--interativo 
 
 ## Windows
 
-Com GCC do MSYS2 UCRT64 e Windows PowerShell 5.1, execute na raiz do projeto.
+Com GCC do MSYS2 UCRT64 e Windows PowerShell 5.1, abra `Abrir menu.bat` ou `Abrir debug.bat` com um duplo clique na raiz do projeto. Os atalhos compilam o código antes de abrir o modo escolhido, sem executar os testes nem atualizar o repositório automaticamente.
+
+Para executar pelo terminal, use na raiz do projeto:
 
 ```powershell
 .\tools\windows.ps1
