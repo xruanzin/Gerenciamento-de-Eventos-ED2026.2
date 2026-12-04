@@ -75,12 +75,18 @@ if ($Atalhos) {
 }
 
 if ($Interativo) {
-    if ($Depurar) {
-        & $executavel '--interativo' '--debug'
-    } else {
-        & $executavel '--interativo'
+    Push-Location -LiteralPath $raiz
+    try {
+        if ($Depurar) {
+            & $executavel '--interativo' '--debug'
+        } else {
+            & $executavel '--interativo'
+        }
+        $resultado = $LASTEXITCODE
+    } finally {
+        Pop-Location
     }
-    exit $LASTEXITCODE
+    exit $resultado
 }
 
 $testes = @('t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08')

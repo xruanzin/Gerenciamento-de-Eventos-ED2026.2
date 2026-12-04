@@ -2,6 +2,7 @@
 #include "entrada.h"
 #include "verificar.h"
 #include "protocolo.h"
+#include "persistencia.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -255,6 +256,7 @@ static void painel_debug(const Sistema *s, const Totais *t, int cores) {
          " [3] Examinar fila de espera\n"
          " [4] Consultar historico de operacoes\n"
          " [5] Executar comando\n"
+         " [6] Reiniciar dados\n"
          " [0] Sair");
 }
 
@@ -277,6 +279,21 @@ static int opcao_debug(Sistema *s, int opcao) {
     case 3: return estruturas(&s->arvore, opcao);
     case 4: historico_visual(&s->historico); break;
     case 5: return comando_debug(s);
+    case 6: {
+        char resposta[16];
+        int lido = campo("Apagar todos os dados? [S/N]", resposta, sizeof(resposta));
+        if (lido != 1) return lido;
+        if (!strcmp(resposta, "S") || !strcmp(resposta, "s")) {
+            abb_limpar(&s->arvore);
+            historico_limpar(&s->historico);
+            if (!persistencia_salvar(s)) {
+                fputs("Erro: nao foi possivel salvar os dados. Estado anterior preservado.\n", stderr);
+                return -3;
+            }
+            puts("Dados reiniciados.");
+        }
+        break;
+    }
     default: puts("Erro: opcao invalida."); break;
     }
     return 1;
@@ -292,7 +309,7 @@ int interface_executar(Sistema *s, int cores, int depurar) {
     cores = cores && isatty(STDOUT_FILENO);
 #endif
     int continuar = 1;
-    while (continuar != 0 && continuar != -2) {
+    while (continuar != 0 && continuar != -2 && continuar != -3) {
         Totais t = {0};
         abb_em_ordem(&s->arvore, somar, &t);
         if (depurar) painel_debug(s, &t, cores);
@@ -300,12 +317,9 @@ int interface_executar(Sistema *s, int cores, int depurar) {
         int opcao;
         continuar = numero("Opcao", &opcao, 1);
         if (continuar != 1) continue;
-        if (depurar) {
-            continuar = opcao_debug(s, opcao);
-            if (continuar != -2) verificar_sistema(s);
-            continue;
-        }
-        switch (opcao) {
+        size_t eventos = s->historico.quantidade;
+        if (depurar) continuar = opcao_debug(s, opcao);
+        else switch (opcao) {
         case 0: continuar = 0; break;
         case 1: continuar = alterar(s, CADASTRAR); break;
         case 2:
@@ -325,10 +339,15 @@ int interface_executar(Sistema *s, int cores, int depurar) {
         case 8: continuar = alterar(s, REMOVER); break;
         default: puts("Erro: opcao invalida."); break;
         }
-        if (continuar != -2) verificar_sistema(s);
+        if (continuar == -2 || continuar == -3) break;
+        verificar_sistema(s);
+        if (s->historico.quantidade > eventos && !persistencia_salvar(s)) {
+            fputs("Erro: nao foi possivel salvar os dados. Estado anterior preservado.\n", stderr);
+            continuar = -3;
+        }
     }
 #ifdef _WIN32
     if (cores) SetConsoleMode(saida, modo);
 #endif
-    return continuar == -2 ? -1 : 0;
+    return continuar == -2 ? -1 : continuar == -3 ? -2 : 0;
 }

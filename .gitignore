@@ -10,3 +10,6 @@ resultado.out
 __pycache__/
 /Abrir menu.lnk
 /Abrir debug.lnk
+eventos.estado
+eventos.estado.tmp
+eventos.estado.lock
