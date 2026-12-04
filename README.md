@@ -13,7 +13,7 @@ make
 
 Sem argumentos, o programa lê um comando por linha até `FIM` ou EOF. Títulos e nomes ocupam uma palavra de até 99 bytes. Use sublinhados entre palavras. O leitor aceita até 2.047 bytes por linha, além da quebra LF. Uma linha inválida produz `ERRO PARAMETROS`.
 
-O menu mostra a ocupação, os três percursos da ABB e a ordem dos estudantes na lista e na fila. Use `--interativo --sem-cores` para desativar as cores. A remoção exige confirmação e atividade vazia. Cadastrar novamente o mesmo código cria uma atividade vazia. Os eventos antigos continuam no histórico, separados pelo evento de remoção e pelo novo cadastro.
+O menu mostra a ocupação e as operações do evento. Para examinar a ABB, a lista e a fila durante a sessão, execute com `--interativo --debug` e escolha **[09] Inspecionar estruturas**. Use `--interativo --sem-cores` para desativar as cores. A remoção exige confirmação e atividade vazia. Cadastrar novamente o mesmo código cria uma atividade vazia. Os eventos antigos continuam no histórico, separados pelo evento de remoção e pelo novo cadastro.
 
 ## Windows
 

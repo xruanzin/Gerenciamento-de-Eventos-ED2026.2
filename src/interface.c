@@ -74,7 +74,7 @@ static void ocupacao(const Atividade *a, void *ctx) {
     resumo->linhas++;
 }
 
-static void painel(const ABB *arvore, const Totais *totais, int cores) {
+static void painel(const ABB *arvore, const Totais *totais, int cores, int depurar) {
     printf("\n%s\n%s UECE | GERENCIAMENTO DE EVENTOS       2026.2%s\n%s\n",
            DIVISOR, cores ? "\033[36m" : "", cores ? "\033[0m" : "", DIVISOR);
     double taxa = totais->capacidade ? 100.0 * totais->inscritos / totais->capacidade : 0;
@@ -88,11 +88,12 @@ static void painel(const ABB *arvore, const Totais *totais, int cores) {
     if (arvore->quantidade > resumo.linhas)
         printf(" Outras atividades: %d. Consulte [02].\n", arvore->quantidade - resumo.linhas);
     puts(DIVISOR);
-    puts(" [01] Cadastrar atividade     [06] Estruturas de dados\n"
-         " [02] Consultar atividades    [07] Historico\n"
-         " [03] Inscrever estudante     [08] Relatorio geral\n"
-         " [04] Cancelar inscricao      [09] Remover atividade\n"
-         " [05] Aumentar capacidade     [00] Sair");
+    puts(" [01] Cadastrar atividade     [06] Historico\n"
+         " [02] Consultar atividades    [07] Relatorio geral\n"
+         " [03] Inscrever estudante     [08] Remover atividade\n"
+         " [04] Cancelar inscricao      [00] Sair\n"
+         " [05] Aumentar capacidade");
+    if (depurar) puts(" Debug: [09] Inspecionar estruturas");
 }
 
 static void linha_atividade(const Atividade *a, void *ctx) {
@@ -246,7 +247,7 @@ static int alterar(Sistema *s, Operacao op) {
     return 1;
 }
 
-int interface_executar(Sistema *s, int cores) {
+int interface_executar(Sistema *s, int cores, int depurar) {
 #ifdef _WIN32
     HANDLE saida = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD modo = 0;
@@ -259,7 +260,7 @@ int interface_executar(Sistema *s, int cores) {
     while (continuar != 0 && continuar != -2) {
         Totais t = {0};
         abb_em_ordem(&s->arvore, somar, &t);
-        painel(&s->arvore, &t, cores);
+        painel(&s->arvore, &t, cores, depurar);
         int opcao;
         continuar = numero("Opcao", &opcao, 1);
         if (continuar != 1) continue;
@@ -272,16 +273,19 @@ int interface_executar(Sistema *s, int cores) {
         case 3: continuar = alterar(s, INSCREVER); break;
         case 4: continuar = alterar(s, CANCELAR); break;
         case 5: continuar = alterar(s, AUMENTAR); break;
-        case 6: continuar = estruturas(&s->arvore); break;
-        case 7: historico_visual(&s->historico); break;
-        case 8:
+        case 6: historico_visual(&s->historico); break;
+        case 7:
             printf("\nRELATORIO GERAL\nAtividades: %d\nCapacidade total: %lld\n"
                    "Inscritos: %lld\nEm espera: %lld\nVagas disponiveis: %lld\n"
                    "Ocupacao: %.1f%%\nAtividades lotadas: %d\n", s->arvore.quantidade,
                    t.capacidade, t.inscritos, t.espera, t.capacidade - t.inscritos,
                    t.capacidade ? 100.0 * t.inscritos / t.capacidade : 0.0, t.lotadas);
             break;
-        case 9: continuar = alterar(s, REMOVER); break;
+        case 8: continuar = alterar(s, REMOVER); break;
+        case 9:
+            if (depurar) continuar = estruturas(&s->arvore);
+            else puts("Erro: opcao invalida.");
+            break;
         default: puts("Erro: opcao invalida."); break;
         }
         if (continuar != -2) verificar_sistema(s);
