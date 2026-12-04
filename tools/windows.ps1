@@ -1,6 +1,7 @@
 param(
     [switch]$Todos,
-    [switch]$Demo
+    [switch]$Demo,
+    [switch]$Interativo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,6 +45,11 @@ Write-Host 'Compilando para Windows...'
 & $gcc '-std=c11' '-Wall' '-Wextra' '-Wpedantic' '-O2' @fontes '-o' $executavel
 if ($LASTEXITCODE -ne 0) {
     throw 'Falha na compilacao.'
+}
+
+if ($Interativo) {
+    & $executavel '--interativo'
+    exit $LASTEXITCODE
 }
 
 $testes = @('t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08')

@@ -8,6 +8,8 @@ import sys
 from collections import deque
 from pathlib import Path
 
+from testar_interface import testar_interface
+
 RAIZ = Path(__file__).resolve().parent.parent
 TESTES = RAIZ / "testes"
 MAX_INT = 2_147_483_647
@@ -270,6 +272,25 @@ def executar(executavel, linhas):
     return processo.stdout.splitlines()
 
 
+def testar_limites(executavel):
+    linhas = [
+        "", "CRIAR   1\t2147483647 Max", "AUMENTAR 1 1", "CRIAR 2 1 Aula",
+        "INSCRIVER 2 7 A", "INSCRIVER 2 8 B", "CANCELAR 2 8", "CANCELAR 2 7",
+        "INSCRIVER 2 7 Novo", "INSCRIVER 1 7 Outro", "INSCRIVER 2 8 " + "a" * 100,
+        "INSCRIVER 999 0 Invalido", "AUMENTAR 2 2147483648", "CRIAR 3 1 " + "x" * 3000,
+        "INSCRITOS 2", "ESPERA 2", "BUSCAR 1", "HISTORICO", "FIM extra", "FIM", "LISTAR",
+    ]
+    entrada = "\r\n".join(linhas).encode()
+    p = subprocess.run([str(executavel.resolve())], input=entrada, capture_output=True,
+                       check=True, timeout=15)
+    comparar("Limites, CRLF e reinscricao", Modelo().processar(linhas), p.stdout.decode().splitlines())
+    for dados, esperado in [(b"ARVORE", ["ARVORE 0 -1"]),
+                            (b"FIM\0extra\nARVORE", ["ERRO PARAMETROS", "ARVORE 0 -1"])]:
+        p = subprocess.run([str(executavel.resolve())], input=dados, capture_output=True,
+                           check=True, timeout=15)
+        comparar("Fim de entrada", esperado, p.stdout.decode().splitlines())
+
+
 def main():
     parser = argparse.ArgumentParser(description="Verificação do protocolo de eventos")
     parser.add_argument("--executavel", type=Path, help="Compara também a saída do programa C")
@@ -299,6 +320,8 @@ def main():
 
     if args.executavel and not args.somente_abb:
         comparar("Cenário grande (C)", esperado, executar(args.executavel, linhas))
+        testar_limites(args.executavel)
+        testar_interface(args.executavel)
 
 
 if __name__ == "__main__":
