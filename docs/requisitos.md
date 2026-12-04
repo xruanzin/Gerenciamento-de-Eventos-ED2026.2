@@ -14,16 +14,16 @@
 - [x] Cinco pares de testes (`t01`–`t05`) e testes adicionais.
 - [x] Memória dinâmica e liberação ao finalizar.
 - [x] Capacidade para pelo menos 300 atividades e 5.000 solicitações.
-- [ ] Revalidar resultados após qualquer alteração no código.
+- [x] Revalidar o protocolo e o cenário de volume nesta revisão.
 
 ## Entrega e documentação
 - [x] Makefile com `make` e `make clean`, produzindo `bin/eventos`.
 - [x] README e manifesto em JSON na estrutura exigida.
 - [ ] Substituir os dados de exemplo no `manifesto.json`: número da equipe, nomes, matrículas e participação (total 100%).
-- [ ] Concluir `relatorio.pdf` (4–8 páginas, sem contar capa/anexos).
-- [ ] Incluir arquitetura, diagramas/trechos, fluxos, invariantes, complexidades, tabela de testes e limitações no relatório.
+- [ ] Finalizar a tabela de participação no relatório.
+- [x] Incluir arquitetura, diagramas/trechos, fluxos, invariantes, complexidades, tabela de testes e limitações no relatório.
 - [ ] Registrar contribuições reais e declarar uso de IA com dois exemplos.
 - [ ] Montar o ZIP ou RAR final contendo uma única pasta-raiz `ED2026_2_EQXX`.
 - [ ] Conferir o pacote em Linux com `make clean && make` e executar `t01`–`t05`.
 
-O professor não exige apresentação oral. O programa não deve imprimir menus nem mensagens adicionais no stdout.
+O professor não exige apresentação oral. A execução sem argumentos imprime somente o protocolo.

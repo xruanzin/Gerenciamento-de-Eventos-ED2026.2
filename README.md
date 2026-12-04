@@ -1,43 +1,55 @@
-# Gerenciamento de Eventos — ED2026.2
+# Gerenciamento de Eventos — ED 2026.2
 
-Sistema de inscrições em eventos acadêmicos desenvolvido em C11 para a disciplina de Estrutura de Dados da UECE.
-
-As atividades são armazenadas em uma árvore binária de busca (ABB). Cada uma mantém sua lista de inscritos e fila de espera FIFO. O histórico registra as operações em ordem cronológica.
-
-## Windows
-
-Com o GCC do MSYS2 UCRT64, no PowerShell:
-
-```powershell
-.\tools\windows.ps1
-```
-
-Para ver um caso completo, com inscrições, cancelamentos, promoções e histórico:
-
-```powershell
-.\tools\windows.ps1 -Demo
-```
-
-Executável: `bin\eventos.exe`.
+Sistema de inscrições em atividades acadêmicas da UECE, em C11. Cada atividade ocupa um nó de uma árvore binária de busca e mantém uma lista de inscritos e uma fila de espera. Cancelar um inscrito libera uma vaga para o primeiro da fila. Aumentar a capacidade pode promover vários estudantes. O histórico global conserva a sequência dessas operações.
 
 ## Linux
 
-```bash
+```sh
 make clean
 make
-make check
-./bin/eventos < testes/t05.in
+./bin/eventos < testes/t01.in
+./bin/eventos --interativo
 ```
 
-O `make check` executa os testes de estrutura, compara as saídas esperadas e confere um cenário gerado com 300 atividades e 5.000 solicitações de inscrição.
+Sem argumentos, o programa lê um comando por linha até `FIM` ou EOF. Títulos e nomes ocupam uma palavra de até 99 bytes. Use sublinhados entre palavras. O leitor aceita até 2.047 bytes por linha, além da quebra LF. Uma linha inválida produz `ERRO PARAMETROS`.
 
-## Organização
+O menu mostra a ocupação, os três percursos da ABB e a ordem dos estudantes na lista e na fila. Use `--interativo --sem-cores` para desativar as cores. A remoção exige confirmação e atividade vazia. Cadastrar novamente o mesmo código cria uma atividade vazia. Os eventos antigos continuam no histórico, separados pelo evento de remoção e pelo novo cadastro.
 
-- `src/`: TADs de atividade, ABB, lista, fila e histórico; processamento dos comandos.
-- `testes/`: cinco casos exigidos (`t01`–`t05`), testes adicionais e testes dos TADs.
-- `tools/`: compilação no Windows e validação independente do protocolo.
-- `docs/`: requisitos e documentação técnica.
+## Windows
 
-O programa lê comandos pela entrada padrão e escreve somente as respostas do protocolo.
+Com GCC do MSYS2 UCRT64 e Windows PowerShell 5.1, execute na raiz do projeto.
 
-A entrega deve conter a pasta `ED2026_2_EQXX`, com o número oficial da equipe, o `manifesto.json` preenchido e o `relatorio.pdf`. Consulte [requisitos](docs/requisitos.md).
+```powershell
+.\tools\windows.ps1
+.\tools\windows.ps1 -Demo
+.\tools\windows.ps1 -Interativo
+.\bin\eventos.exe --interativo --sem-cores
+```
+
+O primeiro comando compila e executa os testes. A comparação com o modelo também requer Python 3. A opção `-Demo` exibe o caso integrado t05. A opção `-Interativo` compila e abre o menu diretamente.
+
+## Verificação
+
+| Comando no Linux | Cobertura |
+| --- | --- |
+| `make test` ou `make test-all` | Oito pares de entrada/saída e TADs |
+| `make test-tads`, `make test-abb` | Lista, fila e histórico ou operações da ABB |
+| `make check` | Testes acima, modelo Python, 300 atividades, 5.000 solicitações e menu |
+| `make debug` | Compilação com símbolos e invariantes em `bin/debug`; pares de teste e menu |
+| `make sanitize` | ASan, UBSan, verificação de vazamentos e simulação de falhas de alocação em `bin/sanitize` |
+
+Os comandos de verificação completa usam Python 3. O teste de falhas usa o linker GNU no Linux.
+
+## Arquivos
+
+- `src/abb.*`, `atividade.*`, `lista.*`, `fila.*`, `historico.*` — estruturas encadeadas.
+- `src/sistema.*` — cadastro, inscrição, cancelamento, promoção e remoção.
+- `src/main.c`, `entrada.*`, `interface.*` — protocolo, leitura e menu. As verificações de depuração estão em `verificar.*`.
+- `testes/` e `tools/` — exemplos de protocolo, testes dos TADs, modelo Python e script de Windows.
+- O pacote acadêmico de revisão inclui o PDF e o fonte editável do relatório.
+
+Os dados duram uma sessão. A ABB preserva a ordem de inserção. Entradas ordenadas podem produzir altura linear, e os percursos recursivos usam a pilha proporcionalmente à altura. Os testes cobrem uma cadeia com 300 atividades.
+
+## Entrega
+
+Preencher o número oficial da equipe, as matrículas e a participação acordada no manifesto e no relatório. A tabela de participação distingue responsabilidades combinadas de atividades já concluídas. O manifesto público serve de modelo. Os zeros indicam percentuais pendentes de declaração. O pacote exige uma única pasta-raiz com o número oficial da equipe.
