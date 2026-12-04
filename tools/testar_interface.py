@@ -46,6 +46,11 @@ def testar_interface(executavel):
     saida = menu("\n".join(cheia + ["0"]))
     for trecho in ("DISPONIVEL", "QUASE LOTADA", "  LOTADA"):
         assert trecho in saida
+    nomes = ["Atividade_" + str(i) for i in range(6)]
+    criar = [campo for i, nome in enumerate(nomes, 1) for campo in ("1", str(i), "2", nome)]
+    saida = menu("\n".join(criar + ["2", "0"]))
+    tabela = saida.split("SITUACAO\n", 1)[1].split("----", 1)[0]
+    assert "Outras atividades: 1" in saida and all(nome in tabela for nome in nomes)
     print("Menu, percursos, ocupacao, remocao e EOF: OK")
 
 
