@@ -7,3 +7,4 @@ resultado.out
 *.rar
 .DS_Store
 .vscode/
+__pycache__/

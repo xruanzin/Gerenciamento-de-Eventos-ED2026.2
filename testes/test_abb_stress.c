@@ -18,7 +18,37 @@ static void conferir_ordem(const Atividade *atividade, void *contexto) {
     percurso->contagem++;
 }
 
+static void testar_remocao(void) {
+    ABB arvore;
+    abb_inicializar(&arvore);
+    assert(!abb_remover_vazia(&arvore, 42));
+    int codigos[] = {50, 30, 80, 60, 90, 65, 10, 40};
+    for (size_t i = 0; i < sizeof(codigos) / sizeof(*codigos); i++)
+        assert(abb_inserir(&arvore, codigos[i], 1, "Lab") == 1);
+
+    Atividade *sucessor = abb_buscar(&arvore, 60);
+    Estudante ana = {1, "Ana"}, bia = {2, "Bia"};
+    assert(lista_adicionar_fim(&sucessor->inscritos, &ana));
+    assert(fila_enfileirar(&sucessor->espera, &bia));
+    sucessor->qtdInscritos = sucessor->qtdEspera = 1;
+    assert(abb_remover_vazia(&arvore, 60) == -1);
+    assert(abb_remover_vazia(&arvore, 50) == 1);
+    assert(&arvore.raiz->atividade == sucessor);
+    assert(abb_buscar(&arvore, 65) != NULL);
+    assert(sucessor->inscritos.fim->estudante.matricula == 1);
+    assert(sucessor->espera.fim->estudante.matricula == 2);
+    assert(abb_remover_vazia(&arvore, 30) == 1); /* sucessor imediato */
+    assert(abb_remover_vazia(&arvore, 40) == 1); /* um filho */
+    assert(abb_remover_vazia(&arvore, 10) == 1); /* folha */
+    assert(arvore.quantidade == 4 && abb_altura(&arvore) == 2);
+    abb_limpar(&arvore);
+    assert(abb_inserir(&arvore, 50, 2, "Nova") == 1);
+    assert(abb_remover_vazia(&arvore, 50) == 1);
+    assert(arvore.quantidade == 0 && abb_altura(&arvore) == -1);
+}
+
 int main(void) {
+    testar_remocao();
     ABB arvore;
     Percurso percurso = {0, 0};
 
