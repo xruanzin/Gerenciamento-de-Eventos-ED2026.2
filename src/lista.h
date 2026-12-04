@@ -17,6 +17,7 @@ void lista_inicializar(Lista *lista);
 int lista_contem(const Lista *lista, int matricula);
 int lista_adicionar_fim(Lista *lista, const Estudante *estudante);
 int lista_remover_matricula(Lista *lista, int matricula);
+int lista_retirar(Lista *lista, int matricula, Estudante *retirado);
 void lista_limpar(Lista *lista);
 
 #endif

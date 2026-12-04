@@ -40,7 +40,7 @@ int lista_adicionar_fim(Lista *lista, const Estudante *estudante) {
     return 1;
 }
 
-int lista_remover_matricula(Lista *lista, int matricula) {
+int lista_retirar(Lista *lista, int matricula, Estudante *retirado) {
     NoLista *anterior = NULL;
     NoLista *atual = lista->inicio;
 
@@ -61,8 +61,15 @@ int lista_remover_matricula(Lista *lista, int matricula) {
     if (lista->fim == atual) {
         lista->fim = anterior;
     }
+    if (retirado != NULL) {
+        *retirado = atual->estudante;
+    }
     free(atual);
     return 1;
+}
+
+int lista_remover_matricula(Lista *lista, int matricula) {
+    return lista_retirar(lista, matricula, NULL);
 }
 
 void lista_limpar(Lista *lista) {
