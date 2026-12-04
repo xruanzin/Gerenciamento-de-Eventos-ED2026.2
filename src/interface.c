@@ -1,6 +1,7 @@
 #include "interface.h"
 #include "entrada.h"
 #include "verificar.h"
+#include "protocolo.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -74,7 +75,7 @@ static void ocupacao(const Atividade *a, void *ctx) {
     resumo->linhas++;
 }
 
-static void painel(const ABB *arvore, const Totais *totais, int cores, int depurar) {
+static void painel(const ABB *arvore, const Totais *totais, int cores) {
     printf("\n%s\n%s UECE | GERENCIAMENTO DE EVENTOS       2026.2%s\n%s\n",
            DIVISOR, cores ? "\033[36m" : "", cores ? "\033[0m" : "", DIVISOR);
     double taxa = totais->capacidade ? 100.0 * totais->inscritos / totais->capacidade : 0;
@@ -93,7 +94,6 @@ static void painel(const ABB *arvore, const Totais *totais, int cores, int depur
          " [03] Inscrever estudante     [08] Remover atividade\n"
          " [04] Cancelar inscricao      [00] Sair\n"
          " [05] Aumentar capacidade");
-    if (depurar) puts(" Debug: [09] Inspecionar estruturas");
 }
 
 static void linha_atividade(const Atividade *a, void *ctx) {
@@ -138,15 +138,9 @@ static void arvore_visual(const ABB *arvore) {
     }
 }
 
-static int estruturas(const ABB *arvore) {
-    puts("\nESTRUTURAS DE DADOS\n [1] ABB   [2] Lista de inscritos   [3] Fila FIFO   [0] Voltar");
-    int escolha, id;
-    int lido = numero("Estrutura", &escolha, 1);
-    if (lido != 1) return lido;
-    if (escolha == 0) return 1;
-    if (escolha == 1) { arvore_visual(arvore); return 1; }
-    if (escolha > 3) { puts("Erro: opcao invalida."); return -1; }
-    lido = numero("Codigo da atividade", &id, 0);
+static int estruturas(const ABB *arvore, int escolha) {
+    int id;
+    int lido = numero("Codigo da atividade", &id, 0);
     if (lido != 1) return lido;
     const Atividade *a = abb_buscar_const(arvore, id);
     if (!a) { puts("Erro: atividade nao encontrada."); return -1; }
@@ -164,9 +158,13 @@ static int estruturas(const ABB *arvore) {
                    p == a->espera.inicio ? " PRIMEIRO" : "", p == a->espera.fim ? " ULTIMO" : "");
     }
     puts(" NULL");
-    if (escolha == 3 && a->espera.inicio)
-        printf("Proximo: %d - %s\n", a->espera.inicio->estudante.matricula,
-               a->espera.inicio->estudante.nome);
+    if (escolha == 2 && !a->inscritos.inicio) puts("Lista vazia.");
+    if (escolha == 3) {
+        if (a->espera.inicio)
+            printf("Proximo: %d - %s\n", a->espera.inicio->estudante.matricula,
+                   a->espera.inicio->estudante.nome);
+        else puts("Fila vazia.");
+    }
     return 1;
 }
 
@@ -247,6 +245,43 @@ static int alterar(Sistema *s, Operacao op) {
     return 1;
 }
 
+static void painel_debug(const Sistema *s, const Totais *t, int cores) {
+    printf("\n%s UECE | DEPURACAO%s\n%s\n",
+           cores ? "\033[36m" : "", cores ? "\033[0m" : "", DIVISOR);
+    printf(" Atividades: %d   Inscritos: %lld   Em espera: %lld   Eventos: %zu\n\n",
+           s->arvore.quantidade, t->inscritos, t->espera, s->historico.quantidade);
+    puts(" [1] Examinar arvore de atividades\n"
+         " [2] Examinar lista de inscritos\n"
+         " [3] Examinar fila de espera\n"
+         " [4] Consultar historico de operacoes\n"
+         " [5] Executar comando\n"
+         " [0] Sair");
+}
+
+static int comando_debug(Sistema *s) {
+    char linha[TAM_LINHA];
+    printf("Comando: ");
+    fflush(stdout);
+    int leitura = ler_linha(linha, sizeof(linha));
+    if (leitura == 0) return 0;
+    int estado = protocolo_executar_linha(s, linha, leitura);
+    if (estado < 0) return -2;
+    return estado == 1 ? 0 : 1;
+}
+
+static int opcao_debug(Sistema *s, int opcao) {
+    switch (opcao) {
+    case 0: return 0;
+    case 1: arvore_visual(&s->arvore); break;
+    case 2:
+    case 3: return estruturas(&s->arvore, opcao);
+    case 4: historico_visual(&s->historico); break;
+    case 5: return comando_debug(s);
+    default: puts("Erro: opcao invalida."); break;
+    }
+    return 1;
+}
+
 int interface_executar(Sistema *s, int cores, int depurar) {
 #ifdef _WIN32
     HANDLE saida = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -260,10 +295,16 @@ int interface_executar(Sistema *s, int cores, int depurar) {
     while (continuar != 0 && continuar != -2) {
         Totais t = {0};
         abb_em_ordem(&s->arvore, somar, &t);
-        painel(&s->arvore, &t, cores, depurar);
+        if (depurar) painel_debug(s, &t, cores);
+        else painel(&s->arvore, &t, cores);
         int opcao;
         continuar = numero("Opcao", &opcao, 1);
         if (continuar != 1) continue;
+        if (depurar) {
+            continuar = opcao_debug(s, opcao);
+            if (continuar != -2) verificar_sistema(s);
+            continue;
+        }
         switch (opcao) {
         case 0: continuar = 0; break;
         case 1: continuar = alterar(s, CADASTRAR); break;
@@ -282,10 +323,6 @@ int interface_executar(Sistema *s, int cores, int depurar) {
                    t.capacidade ? 100.0 * t.inscritos / t.capacidade : 0.0, t.lotadas);
             break;
         case 8: continuar = alterar(s, REMOVER); break;
-        case 9:
-            if (depurar) continuar = estruturas(&s->arvore);
-            else puts("Erro: opcao invalida.");
-            break;
         default: puts("Erro: opcao invalida."); break;
         }
         if (continuar != -2) verificar_sistema(s);
