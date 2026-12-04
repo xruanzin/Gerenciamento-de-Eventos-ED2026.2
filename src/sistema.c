@@ -87,6 +87,13 @@ Estado sistema_operar(Sistema *s, Operacao op, int codigo, int numero,
         r->evento = EVENTO_CADASTRO;
         return registrar(&s->historico, r->evento, codigo, 0);
     }
+    if (op == REMOVER) {
+        int removeu = abb_remover_vazia(&s->arvore, codigo);
+        if (removeu == 0) return ATIVIDADE_INEXISTENTE;
+        if (removeu < 0) return ATIVIDADE_OCUPADA;
+        r->evento = EVENTO_REMOCAO;
+        return registrar(&s->historico, r->evento, codigo, 0);
+    }
     Atividade *a = abb_buscar(&s->arvore, codigo);
     if (a == NULL) {
         return ATIVIDADE_INEXISTENTE;

@@ -66,21 +66,50 @@ int abb_inserir(ABB *arvore, int codigo, int capacidade, const char *titulo) {
     return 1;
 }
 
-static void visitar_em_ordem(const NoABB *no, VisitanteAtividade visitar,
-                            void *contexto) {
-    if (no == NULL) {
-        return;
+int abb_remover_vazia(ABB *arvore, int codigo) {
+    NoABB **lugar = &arvore->raiz;
+    while (*lugar && (*lugar)->atividade.codigo != codigo) {
+        lugar = codigo < (*lugar)->atividade.codigo
+                    ? &(*lugar)->esquerda : &(*lugar)->direita;
     }
-    visitar_em_ordem(no->esquerda, visitar, contexto);
-    visitar(&no->atividade, contexto);
-    visitar_em_ordem(no->direita, visitar, contexto);
+    NoABB *alvo = *lugar;
+    if (!alvo) return 0;
+    if (alvo->atividade.inscritos.inicio || alvo->atividade.espera.inicio) return -1;
+    if (!alvo->esquerda || !alvo->direita) {
+        *lugar = alvo->esquerda ? alvo->esquerda : alvo->direita;
+    } else {
+        /* Transplanta o no inteiro, mantendo as listas do sucessor. */
+        NoABB **ligacao = &alvo->direita;
+        while ((*ligacao)->esquerda) ligacao = &(*ligacao)->esquerda;
+        NoABB *sucessor = *ligacao;
+        *ligacao = sucessor->direita;
+        sucessor->esquerda = alvo->esquerda;
+        sucessor->direita = alvo->direita;
+        *lugar = sucessor;
+    }
+    atividade_limpar(&alvo->atividade);
+    free(alvo);
+    arvore->quantidade--;
+    return 1;
 }
 
-void abb_em_ordem(const ABB *arvore, VisitanteAtividade visitar,
-                  void *contexto) {
-    if (visitar != NULL) {
-        visitar_em_ordem(arvore->raiz, visitar, contexto);
-    }
+static void percorrer_no(const NoABB *no, Ordem ordem, VisitanteAtividade visitar,
+                         void *contexto) {
+    if (no == NULL) return;
+    if (ordem == PRE_ORDEM) visitar(&no->atividade, contexto);
+    percorrer_no(no->esquerda, ordem, visitar, contexto);
+    if (ordem == EM_ORDEM) visitar(&no->atividade, contexto);
+    percorrer_no(no->direita, ordem, visitar, contexto);
+    if (ordem == POS_ORDEM) visitar(&no->atividade, contexto);
+}
+
+void abb_percorrer(const ABB *arvore, Ordem ordem, VisitanteAtividade visitar,
+                   void *contexto) {
+    if (visitar) percorrer_no(arvore->raiz, ordem, visitar, contexto);
+}
+
+void abb_em_ordem(const ABB *arvore, VisitanteAtividade visitar, void *contexto) {
+    abb_percorrer(arvore, EM_ORDEM, visitar, contexto);
 }
 
 static int altura_no(const NoABB *no) {
