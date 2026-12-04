@@ -14,7 +14,7 @@
 
 typedef struct {
     long long capacidade, inscritos, espera;
-    int lotadas, linhas;
+    int lotadas;
 } Totais;
 
 static int campo(const char *rotulo, char *valor, size_t tamanho) {
@@ -53,14 +53,25 @@ static const char *situacao(const Atividade *a) {
     return "DISPONIVEL";
 }
 
+typedef struct {
+    int linhas, cores;
+} ResumoVisual;
+
 static void ocupacao(const Atividade *a, void *ctx) {
-    Totais *t = ctx;
-    if (t->linhas >= 5) return;
+    ResumoVisual *resumo = ctx;
+    if (resumo->linhas >= 5) return;
     int blocos = (int)(10LL * a->qtdInscritos / a->capacidade);
-    printf(" %5d  %-21.21s [", a->codigo, a->titulo);
+    const char *cor = "";
+    if (resumo->cores) {
+        if (a->qtdInscritos == a->capacidade) cor = "\033[31m";
+        else if (blocos >= 8) cor = "\033[33m";
+        else cor = "\033[32m";
+    }
+    printf(" %5d  %s[", a->codigo, cor);
     for (int i = 0; i < 10; i++) putchar(i < blocos ? '#' : '-');
-    printf("]  %d/%d\n", a->qtdInscritos, a->capacidade);
-    t->linhas++;
+    printf("]%s  %d/%-5d  %s\n", resumo->cores ? "\033[0m" : "",
+           a->qtdInscritos, a->capacidade, a->titulo);
+    resumo->linhas++;
 }
 
 static void painel(const ABB *arvore, const Totais *totais, int cores) {
@@ -71,11 +82,11 @@ static void painel(const ABB *arvore, const Totais *totais, int cores) {
            arvore->quantidade, totais->inscritos, totais->espera,
            totais->capacidade - totais->inscritos);
     printf(" Ocupacao %.1f%%\n", taxa);
-    Totais resumo = {0};
+    ResumoVisual resumo = {0, cores};
     if (!arvore->raiz) puts(" Nenhuma atividade cadastrada.");
     else abb_em_ordem(arvore, ocupacao, &resumo);
     if (arvore->quantidade > resumo.linhas)
-        printf(" Mais %d atividades em [02].\n", arvore->quantidade - resumo.linhas);
+        printf(" Outras atividades: %d. Consulte [02].\n", arvore->quantidade - resumo.linhas);
     puts(DIVISOR);
     puts(" [01] Cadastrar atividade     [06] Estruturas de dados\n"
          " [02] Consultar atividades    [07] Historico\n"
@@ -98,7 +109,7 @@ static void codigo(const Atividade *a, void *ctx) {
 
 static int desenhar(const NoABB *no, int nivel, const char *lado) {
     if (!no) return 0;
-    /* Limita a margem; nivel e pai continuam identificando ramos profundos. */
+    /* Limita a margem; o nivel identifica a profundidade em ramos longos. */
     printf("%*s%s[%d]", nivel < 12 ? 2 * nivel : 24, "", lado, no->atividade.codigo);
     if (nivel >= 12) printf(" (nivel %d)", nivel);
     putchar('\n');
