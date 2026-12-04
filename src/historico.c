@@ -10,7 +10,8 @@ static const char *const tipos[] = {
     "CANCEL_INSCRICAO",
     "CANCEL_ESPERA",
     "PROMOCAO",
-    "AUMENTO_CAPACIDADE"
+    "AUMENTO_CAPACIDADE",
+    "REMOCAO"
 };
 
 void historico_inicializar(Historico *historico) {
@@ -22,7 +23,7 @@ void historico_inicializar(Historico *historico) {
 int historico_registrar(Historico *historico, TipoEvento tipo,
                        int codigo, int matricula) {
     if (historico == NULL || tipo < EVENTO_CADASTRO ||
-        tipo > EVENTO_AUMENTO_CAPACIDADE) {
+        tipo > EVENTO_REMOCAO) {
         return 0;
     }
 
@@ -46,6 +47,10 @@ int historico_registrar(Historico *historico, TipoEvento tipo,
     historico->fim = novo;
     historico->quantidade++;
     return 1;
+}
+
+const char *historico_nome(TipoEvento tipo) {
+    return tipos[tipo];
 }
 
 void historico_imprimir(const Historico *historico) {

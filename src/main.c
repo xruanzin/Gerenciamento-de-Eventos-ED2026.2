@@ -1,4 +1,5 @@
-#include "sistema.h"
+#include "interface.h"
+#include "verificar.h"
 #include "entrada.h"
 
 #include <stdio.h>
@@ -126,19 +127,38 @@ static int protocolo(Sistema *s, char **p, int n) {
     return 0;
 }
 
-int main(void) {
-    Sistema s;
+static int executar_protocolo(Sistema *s) {
     int estado = 0;
-    abb_inicializar(&s.arvore);
-    historico_inicializar(&s.historico);
     char linha[TAM_LINHA];
     int leitura;
     while ((leitura = ler_linha(linha, sizeof(linha))) != 0) {
         char *p[MAX_PARTES];
         int n = leitura < 0 ? -1 : ler_partes(linha, p);
-        estado = protocolo(&s, p, n);
+        estado = protocolo(s, p, n);
+        if (estado >= 0) verificar_sistema(s);
         if (estado != 0) break;
     }
+    return estado;
+}
+
+int main(int argc, char **argv) {
+    int interativo = 0, cores = 1;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--interativo") == 0 && !interativo) interativo = 1;
+        else if (strcmp(argv[i], "--sem-cores") == 0 && cores) cores = 0;
+        else {
+            fputs("Uso: eventos [--interativo [--sem-cores]]\n", stderr);
+            return EXIT_FAILURE;
+        }
+    }
+    if (!interativo && !cores) {
+        fputs("--sem-cores exige --interativo.\n", stderr);
+        return EXIT_FAILURE;
+    }
+    Sistema s;
+    abb_inicializar(&s.arvore);
+    historico_inicializar(&s.historico);
+    int estado = interativo ? interface_executar(&s, cores) : executar_protocolo(&s);
     if (estado < 0) fputs("Falha de memoria.\n", stderr);
     abb_limpar(&s.arvore);
     historico_limpar(&s.historico);
